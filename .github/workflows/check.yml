@@ -1,5 +1,7 @@
 name: Check app shell
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -9,3 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-shell.cjs
+      - run: node --test scripts/unit.test.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test scripts/browser.test.cjs

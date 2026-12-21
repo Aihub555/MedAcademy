@@ -1,9 +1,9 @@
 /* Version derived from the app-shell contents. Run node scripts/check-shell.cjs after changes. */
-const VERSION='35a0428e';
+const VERSION='d05659b6';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='medacademy-shell-'+ROOT.pathname+'-';
 const CACHE=PREFIX+VERSION;
-const FILES=["index.html","visual.html","mechanisms.html","offline.html","manifest.webmanifest","icon.svg","core/storage.js","core/pwa.js","core/assets.js"];
+const FILES=["index.html","visual.html","mechanisms.html","offline.html","manifest.webmanifest","icon.svg","core/storage.js","core/pwa.js","core/assets.js","core/obj-worker.js"];
 const URLS=FILES.map(p=>new URL(p,ROOT).href);
 const HOME=new URL('index.html',ROOT).href;
 const OFFLINE=new URL('offline.html',ROOT).href;
@@ -43,7 +43,7 @@ self.addEventListener('fetch',event=>{
     if(known&&known!==OFFLINE){
       const cached=await cache.match(known);
       if(cached)return cached;
-      try{const response=await network(request);if(response.ok)await cache.put(known,response.clone());return response}
+      try{const response=await network(request);if(response.ok&&!response.redirected)await cache.put(known,response.clone());return response}
       catch(e){return request.mode==='navigate'?fallback(cache):Response.error()}
     }
     if(known===OFFLINE)return fallback(cache);
