@@ -20,9 +20,9 @@
     return state;
   }
   function experiment(id, value) { return update(s => {s.labs[id] = value;}); }
-  function record(question, answer, known) {
+  function record(question, answer, known, attempt='Нуждаюсь в повторении') {
     return update(s => {
-      if (!known) s.errors.push({q:question,chosen:'Нуждаюсь в повторении',correct:answer,explanation:answer,date:new Date().toISOString().slice(0,10)});
+      if (!known) s.errors.push({q:question,chosen:attempt,correct:answer,explanation:answer,date:new Date().toISOString().slice(0,10)});
       if (!known && !s.cards.some(c => c.front === question && c.back === answer))
         s.cards.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),front:question,back:answer,course:'visual',stage:0,due:Date.now()});
       s.labs.visualQuiz = {...s.labs.visualQuiz, [question]: {known, date:Date.now()}};
