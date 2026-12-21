@@ -7,8 +7,8 @@
   report();
   navigator.serviceWorker.addEventListener('controllerchange',report);
   window.addEventListener('online',report);window.addEventListener('offline',report);
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  navigator.serviceWorker.getRegistration().then(existing=>existing&&existing.active?existing:navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})).then(reg=>{
     if(navigator.onLine)reg.update().catch(()=>{});
     navigator.serviceWorker.ready.then(report);
-  }).catch(()=>set('Не удалось установить offline-режим. При наличии сети обновите страницу.'));
+  }).catch(()=>{if(navigator.serviceWorker.controller)report();else set('Не удалось установить offline-режим. При наличии сети обновите страницу.')});
 })();

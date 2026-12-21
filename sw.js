@@ -1,5 +1,5 @@
 /* Version derived from the app-shell contents. Run node scripts/check-shell.cjs after changes. */
-const VERSION='5d3b8a28';
+const VERSION='69b8745d';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='medacademy-shell-'+ROOT.pathname+'-';
 const CACHE=PREFIX+VERSION;
@@ -31,7 +31,7 @@ async function network(request){
 async function fallback(cache){
   const response=await cache.match(OFFLINE);
   if(!response)return new Response('MedAcademy: offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
-  return new Response((await response.text()).replace('__SCOPE__',ROOT.href),{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+  return new Response((await response.text()).replaceAll('__SCOPE__',ROOT.href),{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
 }
 self.addEventListener('fetch',event=>{
   const request=event.request,u=new URL(request.url);
@@ -42,7 +42,12 @@ self.addEventListener('fetch',event=>{
     const cache=await caches.open(CACHE);
     if(known&&known!==OFFLINE){
       const cached=await cache.match(known);
-      if(cached)return cached;
+      if(cached){
+        // A cached response may have a different URL (root alias or query string).
+        // For navigations construct a fresh response so the document keeps its requested URL.
+        if(request.mode==='navigate')return new Response(await cached.arrayBuffer(),{status:cached.status,headers:{'Content-Type':'text/html; charset=utf-8'}});
+        return cached;
+      }
       try{const response=await network(request);if(response.ok&&!response.redirected)await cache.put(known,response.clone());return response}
       catch(e){return request.mode==='navigate'?fallback(cache):Response.error()}
     }
