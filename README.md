@@ -18,7 +18,7 @@ Web Locks сериализуют операции обновления в под
 ## Проверки
 - node scripts/check-shell.cjs
 - node --test scripts/unit.test.cjs
-- npm install --no-save --package-lock=false playwright@1.56.1
+- npm install --no-save --package-lock=false playwright@1.66.0
 - npx playwright install chromium webkit
 - node --test scripts/browser.test.cjs
 

@@ -4,22 +4,23 @@
   function open(){
     return new Promise((resolve,reject)=>{
       if(!window.indexedDB){reject(Error('IndexedDB недоступна'));return}
-      const r=indexedDB.open(name,1);
+      const r=indexedDB.open(name,1);let expired=false;const timer=setTimeout(()=>{expired=true;reject(Error('IndexedDB не ответила. Попробуйте открыть приложение в обычном режиме браузера.'))},10000);
       r.onupgradeneeded=()=>r.result.createObjectStore(store);
-      r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result);
-      r.onblocked=()=>reject(Error('Закройте другие вкладки MedAcademy'));
+      r.onerror=()=>{clearTimeout(timer);reject(r.error)};r.onsuccess=()=>{clearTimeout(timer);if(expired)r.result.close();else resolve(r.result)};
+      r.onblocked=()=>{expired=true;clearTimeout(timer);reject(Error('Закройте другие вкладки MedAcademy'))};
     });
   }
   async function run(mode,action){
     const db=await open();
     return new Promise((resolve,reject)=>{
-      let value;
+      let value,timer;
       try{
         const tx=db.transaction(store,mode),r=action(tx.objectStore(store));
+        timer=setTimeout(()=>{try{tx.abort()}catch(_){}db.close();reject(Error('Превышено время ожидания локальной записи'))},10000);
         r.onsuccess=()=>{value=r.result};
-        tx.oncomplete=()=>{db.close();resolve(value)};
-        tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('Хранилище недоступно'))};
-      }catch(e){db.close();reject(e)}
+        tx.oncomplete=()=>{clearTimeout(timer);db.close();resolve(value)};
+        tx.onabort=tx.onerror=()=>{clearTimeout(timer);db.close();reject(tx.error||Error('Хранилище недоступно'))};
+      }catch(e){clearTimeout(timer);db.close();reject(e)}
     });
   }
   const pack=async f=>({name:f.name,type:f.type,lastModified:f.lastModified,bytes:await f.arrayBuffer()});

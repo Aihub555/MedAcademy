@@ -1,5 +1,5 @@
 /* Version derived from the app-shell contents. Run node scripts/check-shell.cjs after changes. */
-const VERSION='99ec19a3';
+const VERSION='980e33f7';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='medacademy-shell-'+ROOT.pathname+'-';
 const CACHE=PREFIX+VERSION;

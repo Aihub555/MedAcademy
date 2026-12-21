@@ -35,3 +35,6 @@
 - pk: [Zero- and First-Order Kinetics · NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK499866/)
 - gen: [Inheritance risk assessment · MedlinePlus Genetics](https://medlineplus.gov/genetics/understanding/inheritance/riskassessment/)
 - epi: [Test Performance Metrics · AHRQ Methods Guide](https://www.ncbi.nlm.nih.gov/books/NBK98249/)
+
+## Совместимость тестовой среды
+Playwright WebKit имеет известные ограничения эмуляции offline: https://github.com/microsoft/playwright/issues/42775. Поэтому для обоих движков проверяется реальный отказ HTTP-сервера, а для Chromium дополнительно эмуляция потери сети. Используется обычный изолированный контекст; результаты не считаются проверкой физического Safari. Версия Playwright закреплена в CI, диагностика падений выводит этап, URL, состояние кеша и ошибки страницы.
