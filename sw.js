@@ -1,1 +1,52 @@
-const CACHE='medacademy-shell-v2';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg','./visual.html','./mechanisms.html'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('medacademy-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}return r}).catch(async()=>await caches.match(e.request)||(e.request.mode==='navigate'?await caches.match('./index.html'):Response.error())||Response.error()))});
+/* Version derived from the app-shell contents. Run node scripts/check-shell.cjs after changes. */
+const VERSION='d13a67cd';
+const ROOT=new URL(self.registration.scope);
+const PREFIX='medacademy-shell-'+ROOT.pathname+'-';
+const CACHE=PREFIX+VERSION;
+const FILES=["index.html","visual.html","mechanisms.html","offline.html","manifest.webmanifest","icon.svg","core/storage.js","core/pwa.js"];
+const URLS=FILES.map(p=>new URL(p,ROOT).href);
+const HOME=new URL('index.html',ROOT).href;
+const OFFLINE=new URL('offline.html',ROOT).href;
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(URLS.map(url=>new Request(url,{cache:'reload'})))));
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys())if((key.startsWith(PREFIX)&&key!==CACHE)||key==='medacademy-shell-v2')await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+function shellURL(request){
+  const u=new URL(request.url);
+  u.search='';u.hash='';
+  if(u.href===ROOT.href)return HOME;
+  return URLS.includes(u.href)?u.href:null;
+}
+async function network(request){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),3500);
+  try{const response=await fetch(request,{signal:controller.signal});if(response.status>=500)throw Error('Server unavailable');return response}
+  finally{clearTimeout(timer)}
+}
+async function fallback(cache){
+  const response=await cache.match(OFFLINE);
+  if(!response)return new Response('MedAcademy: offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+  return new Response((await response.text()).replace('__SCOPE__',ROOT.href),{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+}
+self.addEventListener('fetch',event=>{
+  const request=event.request,u=new URL(request.url);
+  if(request.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;
+  const known=shellURL(request);
+  if(!known&&request.mode!=='navigate')return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    if(known&&known!==OFFLINE){
+      const cached=await cache.match(known);
+      if(cached)return cached;
+      try{const response=await network(request);if(response.ok)await cache.put(known,response.clone());return response}
+      catch(e){return request.mode==='navigate'?fallback(cache):Response.error()}
+    }
+    if(known===OFFLINE)return fallback(cache);
+    try{return await network(request)}catch(e){return fallback(cache)}
+  })());
+});
