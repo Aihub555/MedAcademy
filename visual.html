@@ -42,7 +42,7 @@ function quiz(){
 }
 $('another').onclick=()=>{qi=(qi+1)%qs.length;quiz()};quiz();
 const assetStatus=$('asset-status');
-function assetAction(id,action){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{assetStatus.textContent=await action()}catch(e){assetStatus.textContent='Ошибка локального хранилища: '+(e.message||'не удалось выполнить операцию')}finally{b.disabled=false}}}
+function assetAction(id,action){$(id).onclick=async()=>{const b=$(id);b.disabled=true;assetStatus.textContent='';try{assetStatus.textContent=await action()}catch(e){assetStatus.textContent='Ошибка локального хранилища: '+(e.message||'не удалось выполнить операцию')}finally{b.disabled=false}}}
 assetAction('save-model',async()=>{if(!sourceOBJ)return 'Сначала загрузите корректную OBJ.';if(!confirm('Сохранить нормализованную учебную геометрию в браузере без исходных метаданных?'))return 'Отменено.';const body=mesh.v.map(v=>'v '+v.join(' ')).concat(mesh.f.map(face=>'f '+face.map(i=>i+1).join(' '))).join('\n');await MedAssets.save('obj',[new File([body],'teaching-model.obj',{type:'text/plain',lastModified:0})]);return 'Модель сохранена локально.'});
 assetAction('load-model',async()=>{const fs=await MedAssets.load('obj');if(!fs.length)return 'Сохранённой модели нет.';if(!await loadOBJ(fs[0]))return 'Не удалось прочитать модель.';$('obj').value='';return 'Модель восстановлена.'});
 assetAction('delete-model',async()=>{await MedAssets.remove('obj');unloadOBJ();return 'Сохранённая модель удалена и выгружена из просмотра.'});
