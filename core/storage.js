@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY='medacademy.v1', LEGACY='medacademy.research.v1', RESET='medacademy.reset.v1';
-  const blank=()=>({version:2,done:{},errors:[],cards:[],notes:{},izharUrl:'',labs:{},research:{},attempts:[]});
+  const blank=()=>({version:2,done:{},errors:[],cards:[],notes:{},izharUrl:'',labs:{},research:{},attempts:[],study:{}});
   const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const str=v=>typeof v==='string'&&v.length<=100000;
   const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -30,6 +30,8 @@
     if(!str(s.izharUrl)||(s.izharUrl&&new URL(s.izharUrl).protocol!=='https:'))throw Error('Некорректная ссылка');d.izharUrl=s.izharUrl;
     d.labs=labs(s.labs??{});const research=cleanMap(s.research??{},str);for(const k of ['question','hypothesis','evidence','conclusion'])if(Object.hasOwn(research,k))d.research[k]=research[k];
     d.attempts=records(s.attempts??[],['id','course','question','answer','correct','kind','date','confidence'],x=>['id','course','question','answer','kind'].every(k=>str(x[k]))&&['quiz','self'].includes(x.kind)&&typeof x.correct==='boolean'&&finite(x.date)&&(x.confidence===null||Number.isInteger(x.confidence)&&x.confidence>=0&&x.confidence<=100));
+    const study=cleanMap(s.study??{},x=>obj(x)&&Number.isSafeInteger(x.rounds)&&x.rounds>=0&&Number.isSafeInteger(x.stage)&&x.stage>=0&&x.stage<=6&&finite(x.due)&&finite(x.last)&&Number.isSafeInteger(x.score)&&x.score>=0&&x.score<=x.total&&Number.isSafeInteger(x.total)&&x.total>0&&x.total<=100&&typeof x.passed==='boolean'&&(!x.passed||x.rounds>0));
+    d.study=Object.fromEntries(Object.entries(study).map(([k,x])=>[k,select(x,['rounds','stage','due','last','score','total','passed'])]));
     return d;
   }
   function read(){
