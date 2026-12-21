@@ -17,6 +17,7 @@
     let stage=previous?.stage??0,due=previous?.due??now;
     if(perfect&&(!previous?.passed||dueReview)){stage=previous?.passed?Math.min(stage+1,5):0;due=now+intervals[stage]*day}
     if(!perfect){stage=0;due=now+10*60000}
+    state.studyCursor[id]='theory';
     state.study[id]={rounds:(previous?.rounds??0)+1,stage,due,last:now,score,total:l.qs.length,passed};
     if(perfect)l.recall.forEach(([q,a])=>addCard(state,q,a,now,false));
     return {score,total:l.qs.length,passed};
