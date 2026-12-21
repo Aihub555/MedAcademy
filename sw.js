@@ -1,9 +1,9 @@
 /* Version derived from the app-shell contents. Run node scripts/check-shell.cjs after changes. */
-const VERSION='980e33f7';
+const VERSION='fbe29ba9';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='medacademy-shell-'+ROOT.pathname+'-';
 const CACHE=PREFIX+VERSION;
-const FILES=["index.html","visual.html","mechanisms.html","offline.html","manifest.webmanifest","icon.svg","core/storage.js","core/pwa.js","core/assets.js","core/obj-worker.js"];
+const FILES=["index.html","visual.html","mechanisms.html","offline.html","manifest.webmanifest","icon.svg","core/storage.js","core/pwa.js","core/assets.js","core/obj-worker.js","usmle.html","core/usmle-content.js","core/usmle-route.js"];
 const URLS=FILES.map(p=>new URL(p,ROOT).href);
 const HOME=new URL('index.html',ROOT).href;
 const OFFLINE=new URL('offline.html',ROOT).href;
