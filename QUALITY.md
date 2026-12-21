@@ -26,3 +26,12 @@
 - C(t): однокамерная модель, элиминация первого порядка, однократное введение.
 - P(aa): независимая передача аллелей одного локуса, не риск фенотипа.
 - PPV: теорема Байеса при заданных чувствительности, специфичности и распространённости.
+
+## Ссылки для проверки формул
+Сверены 21.12.2026 по открытым справочным и методическим источникам; это не подтверждает клиническую валидность моделей.
+- cardiac: [Cardiac Output · NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK470455/)
+- enzyme: [Basics of Enzymatic Assays · NIH Assay Guidance Manual](https://www.ncbi.nlm.nih.gov/books/NBK92007/)
+- oxygen: [Oxygen Saturation · NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK525974/)
+- pk: [Zero- and First-Order Kinetics · NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK499866/)
+- gen: [Inheritance risk assessment · MedlinePlus Genetics](https://medlineplus.gov/genetics/understanding/inheritance/riskassessment/)
+- epi: [Test Performance Metrics · AHRQ Methods Guide](https://www.ncbi.nlm.nih.gov/books/NBK98249/)

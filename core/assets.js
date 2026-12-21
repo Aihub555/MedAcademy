@@ -37,10 +37,10 @@
       }finally{bitmap.close()}
     }return out;
   }
-  function write(action){const epoch=MedCore.epoch();return MedCore.locked(()=>{if(epoch!==MedCore.epoch())throw Error('Данные очищены в другой вкладке');return run('readwrite',action)})}
+  function write(action,epoch=MedCore.epoch()){return MedCore.locked(()=>{if(epoch!==MedCore.epoch())throw Error('Данные очищены в другой вкладке');return run('readwrite',action)})}
   const unpack=f=>new File([f.blob],f.name,{type:f.type,lastModified:f.lastModified});
   window.MedAssets={
-    save:(key,files)=>write(s=>s.put(files.map(pack),key)),
+    save:(key,files,epoch)=>write(s=>s.put(files.map(pack),key),epoch),
     load:async key=>(await run('readonly',s=>s.get(key))||[]).map(unpack),
     remove:key=>write(s=>s.delete(key)),
     clear:()=>run('readwrite',s=>s.clear()),sanitizeScans
